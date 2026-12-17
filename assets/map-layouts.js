@@ -106,11 +106,11 @@
       const shouldOverlay = routeStopDetailActive && detail.classList.contains("open") && !drawer.classList.contains("collapsed");
       if (shouldOverlay) {
         portalDetail();
-        detail.classList.add("route-card-overlay");
+        detail.classList.toggle("route-card-overlay", true);
         document.body.classList.add("route-detail-open");
         applyRouteCardLayout();
       } else {
-        detail.classList.remove("route-card-overlay");
+        detail.classList.toggle("route-card-overlay", false);
         document.body.classList.remove("route-detail-open");
         restoreDetail();
       }

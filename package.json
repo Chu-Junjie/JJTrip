@@ -1,0 +1,8 @@
+{
+  "name": "jjtrip",
+  "version": "10.0.0",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server/index.mjs", "test": "node --test server/*.test.mjs" },
+  "dependencies": { "pg": "8.16.3" }
+}
