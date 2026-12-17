@@ -7,7 +7,7 @@ const coords=(x,y)=>map.unproject([(3346+x/4096)*256,(1787+y/4096)*256],12);
 const box=L.latLngBounds(coords(1120,490),coords(6240,5610));
 const harbour=L.imageOverlay('planner/harbour.webp',box,{attribution:'<a href="https://openfreemap.org/">OpenFreeMap</a> · © OpenMapTiles · '+attribution});
 const names=L.layerGroup(),paths=L.layerGroup().addTo(map);
-let picking=false,pins=[],base='auto',places=false,marks=false,failed=false;
+let picking=false,pendingStop=null,pins=[],base='auto',places=false,marks=false,failed=false;
 const labels=[
   [22.3067,114.1674,'佐敦'],[22.2991,114.172,'尖沙咀'],[22.3046,114.157,'西九龙'],
   [22.283,114.1597,'中环'],[22.2858,114.148,'上环'],[22.2795,114.166,'金钟'],[22.2778,114.175,'湾仔'],
@@ -51,7 +51,7 @@ function highlight(i){
   document.querySelectorAll('article').forEach((el,j)=>el.classList.toggle('active',j===i));
 }
 function updateMap(refit){
-  picking=false;document.body.classList.remove('picking');$('#picking').hidden=true;
+  picking=false;pendingStop=null;document.body.classList.remove('picking');$('#picking').hidden=true;
   paths.clearLayers();pins=[];
   const list=day().stops,points=list.filter(point).map(p=>[p.lat,p.lng]);
   if(refit){
@@ -82,8 +82,10 @@ function updateMap(refit){
 }
 map.on('click',e=>{
   if(!picking)return highlight(-1);
-  const {lat,lng}=e.latlng.wrap();mapAction('cancel-pick');
-  stopForm(-1,{lat:+lat.toFixed(6),lng:+lng.toFixed(6)});
+  const {lat,lng}=e.latlng.wrap(),draft=pendingStop;
+  pendingStop=null;mapAction('cancel-pick');
+  stopForm(draft?.i??-1,{...draft?.p,lat:+lat.toFixed(6),lng:+lng.toFixed(6)});
+  if(draft)$('[name=day]').value=draft.p.day;
 });
 function mapAction(action,n){
   switch(action){
@@ -100,7 +102,12 @@ function mapAction(action,n){
       close();document.body.classList.remove('expanded');picking=true;
       document.body.classList.add('picking');$('#picking').hidden=false;return;
     case 'cancel-pick':
-      document.body.classList.remove('picking');picking=false;$('#picking').hidden=true;return;
+      document.body.classList.remove('picking');picking=false;$('#picking').hidden=true;
+      if(pendingStop){
+        const {i,p}=pendingStop;pendingStop=null;stopForm(i,p);
+        $('[name=day]').value=p.day;
+      }
+      return;
     case 'fit':return updateMap(true);
     case 'in':return map.zoomIn();
     case 'out':return map.zoomOut();

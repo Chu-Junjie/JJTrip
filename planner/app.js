@@ -138,6 +138,7 @@ function stopForm(i=-1,p=i<0?{}:day().stops[i]){
   ${field('到达时间','time',p.time,'type="time"')}${field('预计花费（'+trip().money+'）','cost',p.cost||'','type="number" min="0" max="1000000000" step="0.01" placeholder="0"')}</div>
   ${field('地址','address',p.address,'maxlength="240" placeholder="可选"')}
   <label>备注<textarea name="note" rows="2" maxlength="1500" placeholder="预订、必吃菜或拍照建议">${esc(p.note)}</textarea></label>
+  ${adding?'':button('reposition','在地图上重新选点','MapPin','secondary full',i)}
   <details><summary>${point(p)?'查看或修改坐标':'填写坐标（可选）'}</summary><div class="grid">
   ${field('纬度','lat',p.lat,'type="number" min="-90" max="90" step="any"')}
   ${field('经度','lng',p.lng,'type="number" min="-180" max="180" step="any"')}</div></details>
@@ -285,6 +286,9 @@ function act(action,n){
     case 'result':return stopForm(-1,results[n]);
     case 'detail':return detail(n);
     case 'edit-stop':return stopForm(n);
+    case 'reposition':
+      pendingStop={i:n,p:{...p,...Object.fromEntries(new FormData($('#edit')))}};
+      return mapAction('pick');
     case 'leg':return form('前往 '+p.name,select('交通方式','mode',p.mode,[['','待定'],...Object.keys(modes).map(k=>[k,k])])+field('预计耗时','duration',p.duration,'placeholder="例如 20 分钟" maxlength="35"')+submit('保存交通'),f=>save(()=>Object.assign(p,f),false));
     case 'up':case 'down':return swap(n,action==='up'?-1:1);
     case 'remove':if(confirm('从行程移除「'+p.name+'」？'))save(()=>{d.stops.splice(n,1);clearLegs(d.stops,n)});return;

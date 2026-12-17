@@ -1,5 +1,7 @@
 # JJTrip · 旅行计划
 
+[打开 JJTrip](https://jjtrip-junjie.onrender.com/) · [进入经典手绘版](https://jjtrip-junjie.onrender.com/classic.html)
+
 在地图上按天安排旅行，支持自定义目的地、跨城路线、地点收藏和费用记录。静态页面可独立使用。运行 Node 服务并接入 Neon 后可选用加密云备份。
 
 ## 使用
